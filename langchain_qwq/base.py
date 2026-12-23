@@ -62,12 +62,9 @@ class _BaseChatQwen(BaseChatOpenAI):
 
     @model_validator(mode="after")
     def validate_environment(self) -> Self:
-        if self.api_base == DEFAULT_API_BASE and not (
-            self.api_key and self.api_key.get_secret_value()
-        ):
-            raise ValueError(
-                "If using default api base, DASHSCOPE_API_KEY must be set."
-            )
+        # Without a key, the OpenAI SDK would send OPENAI_API_KEY to api_base.
+        if not (self.api_key and self.api_key.get_secret_value()):
+            raise ValueError("Set DASHSCOPE_API_KEY or pass api_key.")
         client_params: dict = {
             k: v
             for k, v in {
