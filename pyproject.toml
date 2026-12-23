@@ -51,7 +51,7 @@ langsmith = [
 ]
 langgraph-sdk = [
   { version = ">=0.4.16", python = ">=3.11" },
-  { version = ">=0.4.4", python = "<3.11" },
+  { version = ">=0.4.6", python = "<3.11" },
 ]
 langgraph = ">=1.1.5"
 langgraph-checkpoint = ">=4.1.1"
