@@ -46,9 +46,9 @@ urllib3 = ">=2.8.0"
 orjson = ">=3.11.6"
 pygments = ">=2.20.0"
 requests = ">=2.33.0"
-langsmith = ">=0.8.0"
+langsmith = ">=0.8.18"
 langgraph = ">=1.1.5"
-langgraph-checkpoint = ">=4.0.0"
+langgraph-checkpoint = ">=4.1.1"
 typing-extensions = ">=4.0.0"
 
 [tool.ruff.lint]

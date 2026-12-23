@@ -33,7 +33,7 @@ class _Recorder(BaseCallbackHandler):
         self.chunks: list[AIMessageChunk] = []
         self.result: LLMResult | None = None
 
-    def on_llm_new_token(self, token: str, **kwargs: Any) -> None:
+    def on_llm_new_token(self, token: Any, **kwargs: Any) -> None:
         chunk = kwargs["chunk"]
         assert isinstance(chunk, ChatGenerationChunk)
         assert isinstance(chunk.message, AIMessageChunk)
