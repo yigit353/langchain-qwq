@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "langchain-qwq"
-version = "0.4.0"
+version = "0.5.0"
 description = "LangChain integrations for Qwen models, thinking modes, and legacy QwQ APIs"
 authors = [
   "Yiğit Bekir Kaya, PhD <yigit353@gmail.com>",
