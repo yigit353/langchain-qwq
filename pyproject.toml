@@ -36,7 +36,7 @@ disallow_untyped_defs = true
 "Release Notes" = "https://github.com/yigit353/langchain-qwq/releases"
 
 [tool.poetry.dependencies]
-python = ">=3.10,<4.0"
+python = ">=3.11,<4.0"
 anyio = ">=4.14.2"
 langchain = "^1.0.5"
 langchain-core = ">=1.4.0"
@@ -45,14 +45,8 @@ json-repair = "^0.60.1"
 urllib3 = ">=2.8.0"
 pygments = ">=2.20.0"
 requests = ">=2.33.0"
-langsmith = [
-  { version = ">=0.16.11", python = ">=3.11" },
-  { version = ">=0.8.18", python = "<3.11" },
-]
-langgraph-sdk = [
-  { version = ">=0.4.16", python = ">=3.11" },
-  { version = ">=0.4.6", python = "<3.11" },
-]
+langsmith = ">=0.16.11"
+langgraph-sdk = ">=0.4.16"
 langgraph = ">=1.1.5"
 langgraph-checkpoint = ">=4.1.1"
 typing-extensions = ">=4.0.0"
