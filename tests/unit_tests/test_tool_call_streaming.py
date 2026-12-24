@@ -1,6 +1,7 @@
 """Tool arguments must survive JSON boundaries in provider stream deltas."""
 
 import json
+import time
 from typing import Any, AsyncIterator, Iterator
 
 import httpx
@@ -11,6 +12,13 @@ from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, LLMResul
 from pydantic import SecretStr
 
 from langchain_qwq import ChatQwQ
+
+_UNUSABLE_ARGUMENTS = [
+    "[]",
+    "null",
+    pytest.param('{"input": ' + "9" * 5000 + "}", id="huge-integer"),
+    pytest.param('{"input": ' + "[" * 200000 + "]" * 200000 + "}", id="deep-nesting"),
+]
 
 
 class _InterruptedStream(httpx.SyncByteStream, httpx.AsyncByteStream):
@@ -33,7 +41,7 @@ class _Recorder(BaseCallbackHandler):
         self.chunks: list[AIMessageChunk] = []
         self.result: LLMResult | None = None
 
-    def on_llm_new_token(self, token: str, **kwargs: Any) -> None:
+    def on_llm_new_token(self, token: Any, **kwargs: Any) -> None:
         chunk = kwargs["chunk"]
         assert isinstance(chunk, ChatGenerationChunk)
         assert isinstance(chunk.message, AIMessageChunk)
@@ -162,7 +170,7 @@ def test_tool_argument_fragments(stream: bool, malformed: bool, multiple: bool) 
 
 
 @pytest.mark.parametrize("stream", [False, True])
-@pytest.mark.parametrize("arguments", ["[]", "null"])
+@pytest.mark.parametrize("arguments", _UNUSABLE_ARGUMENTS)
 def test_non_object_tool_arguments_remain_invalid(arguments: str, stream: bool) -> None:
     result: AIMessage
     transport = httpx.MockTransport(
@@ -190,7 +198,7 @@ def test_non_object_tool_arguments_remain_invalid(arguments: str, stream: bool) 
 
 
 @pytest.mark.parametrize("stream", [False, True])
-@pytest.mark.parametrize("arguments", ["[]", "null"])
+@pytest.mark.parametrize("arguments", _UNUSABLE_ARGUMENTS)
 async def test_async_non_object_tool_arguments_remain_invalid(
     arguments: str, stream: bool
 ) -> None:
@@ -504,3 +512,22 @@ async def test_failed_repair_preserves_other_tools_and_invalid_data(
     assert len(result.invalid_tool_calls) == 1
     assert result.invalid_tool_calls[0]["args"] == "{'input': 3}"
     assert result.invalid_tool_calls[0]["id"] == "call_test"
+
+
+def test_long_malformed_tool_arguments_do_not_block_the_process() -> None:
+    value = "x " * 2000
+    arguments = f"{{'input': '{value}'}}"
+    fragments = tuple(arguments[i : i + 4] for i in range(0, len(arguments), 4))
+    transport = httpx.MockTransport(
+        lambda request: _tool_response(
+            request, malformed=False, multiple=False, fragments=fragments
+        )
+    )
+    with httpx.Client(transport=transport) as client:
+        model = ChatQwQ(api_key=SecretStr("test-key"), http_client=client)
+        start = time.perf_counter()
+        result = model.invoke("Call magic_function")
+
+    # Parsing the growing arguments on every chunk took over 8 seconds here.
+    assert time.perf_counter() - start < 4
+    assert result.tool_calls[0]["args"] == {"input": value}

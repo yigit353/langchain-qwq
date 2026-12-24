@@ -42,13 +42,14 @@ class _ToolCallStreamBuffer:
     """Hold tool arguments until complete without delaying other stream data."""
 
     def __init__(self) -> None:
-        self.pending: Optional[AIMessageChunk] = None
+        self.pending: List[AIMessageChunk] = []
 
     def _take_calls(self) -> List[ToolCallChunk]:
-        if self.pending is None:
+        if not self.pending:
             return []
-        calls = self.pending.tool_call_chunks
-        self.pending = None
+        # Merge once: every merge parses all arguments collected so far again.
+        calls = (self.pending[0] + self.pending[1:]).tool_call_chunks
+        self.pending = []
         for call in calls:
             arguments = call["args"]
             if not arguments:
@@ -62,6 +63,8 @@ class _ToolCallStreamBuffer:
                     continue
                 if isinstance(repaired, dict):
                     call["args"] = json.dumps(repaired)
+            except (ValueError, RecursionError):
+                continue  # Valid JSON that Python cannot load: an invalid call.
         return calls
 
     @staticmethod
@@ -90,11 +93,8 @@ class _ToolCallStreamBuffer:
         if not isinstance(message, AIMessageChunk):
             return chunk
         if message.tool_call_chunks:
-            tool_chunk = AIMessageChunk(
-                content="", tool_call_chunks=message.tool_call_chunks
-            )
-            self.pending = (
-                tool_chunk if self.pending is None else self.pending + tool_chunk
+            self.pending.append(
+                AIMessageChunk(content="", tool_call_chunks=message.tool_call_chunks)
             )
         finished = (chunk.generation_info or {}).get("finish_reason") is not None
         calls = self._take_calls() if finished else []
@@ -103,7 +103,7 @@ class _ToolCallStreamBuffer:
     def finish(self) -> Optional[ChatGenerationChunk]:
         # A clean EOF can complete providers that omit finish_reason. Exceptions
         # and cancellation do not call this, so partial calls are never emitted.
-        if self.pending is None:
+        if not self.pending:
             return None
         return ChatGenerationChunk(
             message=self._with_calls(

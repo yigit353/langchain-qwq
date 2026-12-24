@@ -4,7 +4,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 name = "langchain-qwq"
-version = "0.4.0"
+version = "0.5.0"
 description = "LangChain integrations for Qwen models, thinking modes, and legacy QwQ APIs"
 authors = [
   "Yiğit Bekir Kaya, PhD <yigit353@gmail.com>",
@@ -36,19 +36,19 @@ disallow_untyped_defs = true
 "Release Notes" = "https://github.com/yigit353/langchain-qwq/releases"
 
 [tool.poetry.dependencies]
-python = ">=3.10,<4.0"
+python = ">=3.11,<4.0"
 anyio = ">=4.14.2"
 langchain = "^1.0.5"
 langchain-core = ">=1.4.0"
 langchain-openai = "^1.1.14"
-json-repair = "^0.53.0"
-urllib3 = ">=2.7.0"
-orjson = ">=3.11.6"
+json-repair = "^0.60.1"
+urllib3 = ">=2.8.0"
 pygments = ">=2.20.0"
 requests = ">=2.33.0"
-langsmith = ">=0.8.0"
+langsmith = ">=0.16.11"
+langgraph-sdk = ">=0.4.16"
 langgraph = ">=1.1.5"
-langgraph-checkpoint = ">=4.0.0"
+langgraph-checkpoint = ">=4.1.1"
 typing-extensions = ">=4.0.0"
 
 [tool.ruff.lint]
@@ -81,11 +81,11 @@ pytest-socket = "^0.7.0"
 python-dotenv = "^1.2.2"
 
 [tool.poetry.group.test.dependencies]
-pytest = "^7.4.3"
-pytest-asyncio = "^0.23.2"
+pytest = "^9.0.3"
+pytest-asyncio = "^1.3.0"
 pytest-socket = "^0.7.0"
 pytest-watcher = "^0.3.4"
-langchain-tests = "^0.3.5"
+langchain-tests = "^1.1.9"
 python-dotenv = "^1.2.2"
 
 [tool.poetry.group.codespell.dependencies]

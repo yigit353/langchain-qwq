@@ -34,12 +34,12 @@ identifier supported by one provider may not be supported by another.
 Version 0.4.0 also fixes fragmented tool-call arguments in `ChatQwQ`. Tool-call
 arguments are buffered until completion, then valid JSON is preserved and
 repairable malformed JSON is repaired. Text and reasoning continue to stream
-without waiting for the tool call. See [CHANGELOG.md](https://github.com/yigit353/langchain-qwq/blob/codex/release-0.4.0/CHANGELOG.md)
+without waiting for the tool call. See [CHANGELOG.md](https://github.com/yigit353/langchain-qwq/blob/main/CHANGELOG.md)
 for the release details.
 
 ## Installation and configuration
 
-Requires Python 3.10 or newer.
+Requires Python 3.11 or newer.
 
 ```bash
 pip install -U langchain-qwq
